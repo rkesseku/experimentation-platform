@@ -33,17 +33,31 @@ src/expplatform/
                   (scikit-learn or EconML backend) with randomisation-based validation
   simulator.py    ground-truth generator: heavy tails, novelty, HTE, SRM bugs, ratio metrics
   report.py       build_readout(): one JSON for SRM, effects, guardrails, sequential, segments
-  api.py          FastAPI service           dashboard.py   Streamlit readout
   config.py       pydantic experiment/metric specs
+  api.py          FastAPI service (design, assignment, event ingest, analysis endpoints)
+  dashboard.py    Streamlit readout
+  demo.py         demo scenarios shared by the dashboard, the CLI demo and the results script
 tests/            55 tests; Monte-Carlo checks use fixed seeds and stated tolerances
 examples/reproduce_results.py   regenerates every number in this README
 ```
 
 ```
- events (CSV/parquet) --> ingest --> SRM + assignment audit --> adjusted effects
-                                          |                       --> Holm/BH over primary+secondary
-                                          |                       --> guardrail NI tests
-                                          +--> sequential path (mSPRT CS, OBF checkpoints) --> readout JSON --> dashboard
+ unit-level events
+ (CSV/parquet via POST /experiments/{id}/events, or a CSV upload in the dashboard)
+   |
+   v
+ report.build_readout()
+   |
+   +-- SRM chi-square + hash-assignment audit
+   +-- adjusted effects (CUPED, delta method for ratios) --> Holm/BH over primary+secondary
+   +-- guardrail non-inferiority tests
+   +-- sequential path on the primary metric (mSPRT CS, OBF checkpoints)
+   +-- segment effects on the primary metric (cate.py)
+   |
+   v
+ readout JSON (status, warnings and every result above)
+   +--> GET /experiments/{id}/analysis
+   +--> dashboard.py
 ```
 
 ## Methods
