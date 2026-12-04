@@ -8,70 +8,108 @@ linkcolor: "#1f4e9e"
 format:
   typst:
     papersize: us-letter
-    margin: {x: 0.9in, y: 0.85in}
+    margin: {x: 1in, top: 1in, bottom: 0.95in}
     fontsize: 10.5pt
-    section-numbering: "1."
+    mainfont: "Libertinus Serif"
+    section-numbering: "1.1"
     toc: false
-    page-numbering: "1 / 1"
 ---
 
 ```{=typst}
+#set text(font: "Libertinus Serif", size: 10.5pt, hyphenate: true, lang: "en")
+#set par(justify: true, leading: 0.6em, spacing: 0.95em, first-line-indent: (amount: 1.2em, all: false))
+#show raw: set text(font: "DejaVu Sans Mono", size: 8.6pt)
+#show link: set text(fill: rgb("#1a3d7c"))
+#show cite: set text(fill: rgb("#1a3d7c"))
 #show <refs>: set par(hanging-indent: 0.5in, first-line-indent: 0pt, justify: false)
-#set text(hyphenate: false)
 #set bibliography(title: "References")
-#show cite: set text(fill: rgb("#1f4e9e"))
+#show bibliography: set text(size: 9.5pt)
 #show bibliography: set par(justify: false)
-// Three-rule tables (top, below header, bottom) and bold "Figure N" / "Table N" labels
-#set table.hline(stroke: 0.6pt)
-#show table: it => box(stroke: (top: 1pt, bottom: 1pt), it)
-#show figure.caption: it => context [#strong[#it.supplement~#it.counter.display(it.numbering)#it.separator]#it.body]
+// Headings: black, numbered, compact
+#show heading: set text(fill: black)
+#show heading.where(level: 1): it => block(above: 1.35em, below: 0.7em)[#set text(size: 12pt, weight: "bold"); #it]
+#show heading.where(level: 2): it => block(above: 1.1em, below: 0.55em)[#set text(size: 10.5pt, weight: "bold", style: "italic"); #it]
+#show heading.where(level: 3): it => block(above: 0.9em, below: 0.4em)[#set text(size: 10.5pt, weight: "regular", style: "italic"); #it]
+// Booktabs tables, captions above tables and below figures, 9.5pt captions with bold labels
+#set table.hline(stroke: 0.5pt)
+#show table: it => box(stroke: (top: 0.9pt, bottom: 0.9pt), it)
+#show table: set text(size: 9.3pt)
 #show table: set par(justify: false)
-#show heading.where(level: 1): it => block(above: 1.2em, below: 0.6em)[
-  #set text(fill: rgb("#1f4e9e"), size: 14pt, weight: "bold")
-  #it
+#show figure.where(kind: table): set figure.caption(position: top)
+#show figure.caption: set text(size: 9.3pt)
+#show figure.caption: set par(justify: true, first-line-indent: 0pt)
+#show figure.caption: it => context [#strong[#it.supplement~#it.counter.display(it.numbering).] #it.body]
+#set figure(gap: 0.8em)
+#show figure: set block(above: 1.3em, below: 1.3em)
+#set list(indent: 0.9em, body-indent: 0.5em)
+#set enum(indent: 0.9em, body-indent: 0.5em)
+// Running head from page 2, centered page number
+#set page(
+  header: context { if counter(page).get().first() > 1 [
+    #set text(size: 8.5pt, fill: rgb("#555555"))
+    #smallcaps[R. Kesseku] #h(1fr) #emph[Online Experimentation Platform]
+    #v(-0.55em) #line(length: 100%, stroke: 0.4pt + rgb("#999999"))
+  ] },
+  numbering: "1",
+  number-align: center,
+)
+#let keyresults(body) = block(width: 100%, inset: (x: 10pt, y: 8pt), stroke: (top: 0.6pt, bottom: 0.6pt), above: 1em, below: 1.2em)[
+  #set text(size: 9.6pt)
+  #set par(first-line-indent: 0pt, justify: false)
+  #text(weight: "bold", size: 9.6pt)[Key results] \
+  #body
 ]
-#show heading.where(level: 2): set text(fill: rgb("#2d2d2d"), size: 11.5pt)
-#let glance(body) = block(fill: rgb("#eef3fb"), stroke: (left: 3pt + rgb("#1f4e9e")), inset: 10pt, radius: 2pt, width: 100%, body)
-// Header: red title, subtitle, author, repository link
+// Title block
 #align(center)[
-  #set par(justify: false)
-  #text(size: 17pt, weight: "bold", fill: rgb("#b91c1c"))[Online Experimentation Platform]
-  #v(0.5em)
-  #text(size: 12pt, weight: "bold")[Design, monitor and analyse A/B tests without fooling yourself: peeking-safe, variance-reduced, validated on simulated ground truth]
+  #set par(justify: false, first-line-indent: 0pt)
+  #v(0.2em)
+  #text(size: 16.5pt, weight: "bold")[Online Experimentation Platform]
+  #v(0.35em)
+  #text(size: 11.5pt, style: "italic")[A/B tests that stay valid when teams peek, with variance reduction and data-quality checks validated on simulated ground truth]
   #v(0.9em)
   #text(size: 11pt)[Reagan Kesseku, Ph.D.]
   #linebreak()
-  #text(size: 10pt)[#link("https://github.com/rkesseku/experimentation-platform")[github.com/rkesseku/experimentation-platform]]
-  #v(0.45em)
-  #text(size: 9.5pt)[#emph[Keywords:] A/B testing, online controlled experiments, CUPED, sequential testing, sample ratio mismatch]
+  #text(size: 9.5pt)[Independent portfolio project #h(0.4em)·#h(0.4em) #link("https://github.com/rkesseku/experimentation-platform")[github.com/rkesseku/experimentation-platform]]
+  #v(0.2em)
 ]
-#v(0.5em)
+#v(0.6em)
+#pad(x: 0.45in)[
+  #set text(size: 9.6pt)
+  #set par(first-line-indent: 0pt, justify: true)
+  #align(center)[#text(weight: "bold", size: 9.6pt)[Abstract]]
+  #v(-0.2em)
+  Online A/B tests usually go wrong in the process around the statistics. Teams stop at the first significant result, trust broken randomization and test many metrics at once. I built a Python library, FastAPI service and Streamlit dashboard that turn raw experiment events into one readout, with sample-size design, hash-based assignment and sample-ratio-mismatch (SRM) checks, CUPED and CUPAC variance reduction, multiplicity control, guardrails, anytime-valid sequential monitoring and segment effects. Every method is checked against a simulator with known true effects. With no true effect and 50 looks at a nominal 5% level, naive peeking produced false positives in 32.2% of 20,000 simulated experiments, while the mSPRT held the rate at 1.7% and O'Brien-Fleming boundaries at 4.8%. CUPED and CUPAC cut metric variance by 26.5% and 45.6% in two simulated settings. In the end-to-end demo the primary effect was +0.317 (95% CI 0.250 to 0.385). A team can therefore monitor a test continuously without inflating false wins and reach a decision with fewer users. All data are simulated.
+  #v(0.3em)
+  #emph[Keywords:] A/B testing, online controlled experiments, CUPED, sequential testing, sample ratio mismatch
+]
 ```
 
 ```{=typst}
-#glance[
-*At a glance* \
-*Problem:* Most A/B-testing mistakes come from procedure rather than arithmetic. Teams stop when a dashboard first shows p < 0.05, trust results from broken randomisation, test many metrics at once and use more users than they need. \
-*What I built:* A Python library, FastAPI service and Streamlit dashboard that turn raw experiment events into one trustworthy readout: sample-size design, deterministic assignment with sample-ratio-mismatch (SRM) checks, variance-reduced effect estimates, multiplicity control, guardrail tests, anytime-valid sequential monitoring and segment effects. \
-*Headline result:* With no true effect and 50 looks at nominal 5%, naive peeking produces false positives in *32.2%* of simulated experiments. The platform's sequential methods hold that rate at *1.7%* (mSPRT) and *4.8%* (O'Brien-Fleming). CUPED/CUPAC cut metric variance by *26.5%* to *45.6%*. All data are simulated, and the 55 tests check each claim against known ground truth. \
-*Stack:* Python, NumPy/SciPy/pandas, scikit-learn, FastAPI, Streamlit, pydantic, pytest \
-*Repo:* #link("https://github.com/rkesseku/experimentation-platform")[github.com/rkesseku/experimentation-platform]
+#keyresults[
+- False positives with 50 looks and no true effect: naive peeking 32.2%, mSPRT 1.7%, O'Brien-Fleming 4.8% (20,000 simulations)
+- Variance reduction: CUPED 26.5% (theory 25%), cross-fitted CUPAC 45.6% on non-linear outcomes
+- Demo readout: lift +0.317 (95% CI 0.250 to 0.385), and a 3% loss of treated users trips the SRM check
+- 55 tests against simulated ground truth. Stack: Python, NumPy/SciPy/pandas, scikit-learn, FastAPI, Streamlit, pydantic, pytest
 ]
 ```
 
 # The problem
 
-An A/B test randomly splits users into a *control* group and a *treatment* group (for example, the old and new checkout page) and compares an outcome such as revenue per user. The arithmetic of the comparison is easy. What goes wrong in practice is the process around it, and each failure produces confident-looking but wrong decisions:
+An A/B test randomly splits users into a *control* group and a *treatment* group (for example, the old and new checkout page) and compares an outcome such as revenue per user. The arithmetic of the comparison is easy. What goes wrong in practice is the process around it, and each failure produces a confident but wrong decision:
 
 - **Peeking.** Teams watch a live dashboard and stop the moment the result looks significant. Each extra look is another chance for noise to cross the threshold. With 50 looks at a nominal 5% level, the real false-positive rate is about one in three.
-- **Broken randomisation.** A logging bug that silently drops 3% of treated users barely moves the average effect yet invalidates it. A free statistical check (SRM) catches this, but only if someone runs it.
+- **Broken randomization.** A logging bug that silently drops 3% of treated users barely moves the average effect yet invalidates it. A free statistical check (SRM) catches this, but only if someone runs it.
 - **Wrong variance.** Ratio metrics such as revenue per session violate the independence assumption of a naive t-test, and heavy-tailed metrics make it under-powered.
 - **Many metrics, one story.** Ten metrics tested at 5% give roughly a 40% chance of at least one spurious "win".
-- **Wasted sample.** Pre-experiment behaviour predicts much of the outcome, and a well-designed analysis can use it to shrink noise and reach a decision with fewer users.
+- **Wasted sample.** Pre-experiment behavior predicts much of the outcome. A well-designed analysis uses it to shrink noise and reach a decision with fewer users.
 
-This project packages the standard statistical countermeasures behind one readout, so that the safe path is also the default path. It is a portfolio project. All data come from a simulator with *known* true effects, so I can test the methods instead of only applying them.
+This project packages the standard statistical countermeasures behind one readout, so that the safe path is also the default path.
 
-# Approach
+# Data and approach
+
+## Data
+
+This is a portfolio project, and every dataset comes from `simulator.py`, which generates unit-level events with a *known* true effect. Each unit has three pre-experiment features, a pre-period metric with a chosen correlation to the outcome, an arrival time and a segment label. The treatment effect can be constant, vary by feature or segment, or decay as a novelty effect. The simulator can also emulate an SRM bug by silently dropping treated units. Because the truth is known, I can score each method on type-I error, power, coverage and bias instead of only applying it.
 
 ## How a readout is produced
 
@@ -80,16 +118,11 @@ This project packages the standard statistical countermeasures behind one readou
 3. **Estimate.** Estimate variance-reduced effects with confidence intervals, correct for multiplicity across metrics, and run non-inferiority tests on guardrails.
 4. **Monitor and explain.** Optionally monitor the primary metric with anytime-valid sequential tests, and estimate per-segment effects with an omnibus heterogeneity test.
 
-## Architecture
-
-![Modules and data flow. Unit-level events pass through an SRM and assignment audit, effect estimation and sequential monitoring, and `report.py` assembles them into a single JSON readout consumed by the API and dashboard.](figures/architecture.png){#fig-arch width=80%}
-
-Each statistical concern lives in one module with its own tests, and the simulator doubles as the test oracle.
-
+![Modules and data flow. Unit-level events pass through an SRM and assignment audit, effect estimation and sequential monitoring, and `report.py` assembles the results into a single JSON readout that the API and dashboard consume. Each statistical concern lives in one module with its own tests.](figures/architecture.png){#fig-arch width=92%}
 
 # Methods and design decisions
 
-**Sample size with covariates.** For a mean difference $\delta$ with standard deviation $\sigma$ and covariate $R^2 = r$, the per-arm size scales by $(1 - r)$, so a pre-period covariate that explains 25% of variance shrinks the required sample by a quarter. Proportions use the pooled-null/unpooled-alternative formula, and the minimum detectable effect comes from solving the exact power function. *Why:* the payoff of variance reduction becomes visible at planning time as well as after the fact.
+**Sample size with covariates.** For a mean difference $\delta$ with standard deviation $\sigma$ and covariate $R^2 = r$, the per-arm size scales by $(1 - r)$, so a pre-period covariate that explains 25% of variance shrinks the required sample by a quarter. Proportions use the pooled-null/unpooled-alternative formula, and the minimum detectable effect comes from solving the exact power function. *Why:* the payoff of variance reduction shows up at planning time as well as after the fact.
 
 **Hash-based assignment and SRM.** The unit's position $u$ (the first 8 bytes of SHA-256 of "salt:unit", divided by $2^{64}$) is compared with cumulative variant weights. A *layer* hashes units into 10,000 buckets and gives each experiment a disjoint range of them, which enables mutual exclusion. Different layer salts give independent experiments. The SRM check [@fabijan2019] is a chi-square goodness-of-fit test, flagged at $p < 0.001$. *Why:* deterministic hashing is reproducible and needs no assignment table. The strict threshold keeps false alarms near zero.
 
@@ -97,9 +130,9 @@ Each statistical concern lives in one module with its own tests, and the simulat
 
 **Multiplicity and guardrails.** Holm's procedure for the family-wise error rate [@holm1979] or the Benjamini-Hochberg procedure for the false discovery rate [@benjamini1995] is applied across primary and secondary metrics. Guardrails (for example latency) use one-sided non-inferiority tests against a margin. The claim that "all guardrails pass" is an intersection-union statement, so it needs no further correction.
 
-**Sequential monitoring.** Two complementary tools are provided. The *mSPRT* [@johari2017] places a normal mixing prior on the effect. The resulting likelihood ratio is a non-negative martingale under the null, so by Ville's inequality the probability that it ever reaches $1/\alpha$ is at most $\alpha$. This yields always-valid p-values and a confidence sequence [@howard2021] that stays valid however often it is checked. For a planned number of looks, *Lan-DeMets O'Brien-Fleming* boundaries are computed by numerical integration of the surviving Brownian-motion density. They are demanding early on (z = 4.38 at 20% of the data) and close to the fixed-horizon value at the end (z = 2.06). *Why both:* mSPRT supports continuous peeking at a cost in power, whereas group-sequential designs are more powerful when looks are planned.
+**Sequential monitoring.** The library provides two complementary tools. The *mSPRT* [@johari2017] places a normal mixing prior on the effect. The resulting likelihood ratio is a non-negative martingale under the null, so by Ville's inequality the probability that it ever reaches $1/\alpha$ is at most $\alpha$. This yields always-valid p-values and a confidence sequence [@howard2021] that stays valid however often it is checked. For a planned number of looks, *Lan-DeMets O'Brien-Fleming* boundaries come from numerical integration of the surviving Brownian-motion density. They are demanding early (z = 4.38 at 20% of the data) and close to the fixed-horizon value at the end (z = 2.06). *Why both:* mSPRT supports continuous peeking at a cost in power, whereas group-sequential designs are more powerful when looks are planned.
 
-**Heterogeneity.** Per-segment Welch effects are multiplicity-corrected and accompanied by Cochran's Q omnibus test. A cross-fitted T-learner estimates conditional effects. Units are then grouped into quantiles of their out-of-fold predicted effect, and the *realised* effect in each group is measured with an ordinary randomised comparison. This shows whether the model found real heterogeneity rather than noise.
+**Heterogeneity.** Per-segment Welch effects are multiplicity-corrected and accompanied by Cochran's Q omnibus test. A cross-fitted T-learner estimates conditional effects. Units are then grouped into quantiles of their out-of-fold predicted effect, and the *realized* effect in each group is measured with an ordinary randomized comparison. This shows whether the model found real heterogeneity rather than noise.
 
 # Results
 
@@ -107,13 +140,22 @@ All numbers below come from `examples/reproduce_results.py` (outputs in `example
 
 ## Peeking: why sequential methods matter
 
-![Left: false-positive rate with no true effect (50 looks, 100 new units per arm per look, alpha = 0.05, 20,000 simulations, seed 2026). Right: one illustrative null experiment (the seed was found by searching for a path that the naive test mis-calls, so it illustrates the mechanism rather than a rate). The naive band is crossed but the confidence sequence is not.](figures/peeking.png){#fig-peek width=92%}
+| Monitoring method | Looks | False-positive rate, no effect | Power, effect 0.1 sd |
+|----------------------------------|-------------|--------------------------------|---------------------|
+| Fixed horizon | 1 | **0.049** | **0.999** |
+| Naive peeking | 50 | 0.322 | not valid |
+| mSPRT | 50 | 0.017 | 0.982 |
+| O'Brien-Fleming | 5 | 0.048 | **0.999** |
 
-With no true effect, the false-positive rate is 0.049 for a single fixed-horizon look, 0.322 for naive peeking, 0.017 for mSPRT (mixing sd 0.2) and 0.048 for O'Brien-Fleming with 5 looks. When the variance is re-estimated at every look from raw data (30 looks, 1,000 simulations), the pattern holds: fixed 0.062, naive 0.297, mSPRT 0.022, O'Brien-Fleming 0.054. With a true effect of 0.1 sd, power is 0.999 (fixed), 0.982 (mSPRT) and 0.999 (O'Brien-Fleming). Among rejecting runs, mSPRT stops on average after 36% of the maximum sample. mSPRT is also conservative (0.017 against the nominal 0.05), which is the price it pays for validity.
+: Error control and power with known variance (20,000 simulations per cell, alpha = 0.05, mSPRT mixing sd 0.2 for the null runs and 0.1 for the power runs). Naive peeking pushes false positives to almost a third of experiments, while both sequential methods stay below 5% and keep almost all of the power. Bold marks the best valid value: the false-positive rate closest to 0.05 without exceeding it, and the highest power among methods that control that rate. Only the sequential methods allow early stopping. {#tbl-peek}
+
+When the variance is re-estimated at every look from raw data (30 looks, 1,000 simulations), the pattern holds: fixed 0.062, naive 0.297, mSPRT 0.022, O'Brien-Fleming 0.054. Among runs that reject under a true effect, mSPRT stops on average after 36% of the maximum sample. Its false-positive rate sits well below the nominal level, which is the price it pays for validity under continuous monitoring.
+
+![Left: false-positive rate with no true effect (50 looks, 100 new units per arm per look, alpha = 0.05, 20,000 simulations, seed 2026). Right: one illustrative null experiment. The naive band is crossed but the confidence sequence is not. The seed was chosen by searching for a path that the naive test mis-calls, so the panel shows the mechanism rather than a rate.](figures/peeking.png){#fig-peek width=92%}
 
 ## Variance reduction and data-quality checks
 
-![Left: variance reduction on 8 simulated datasets (n = 8,000) with non-linear outcome structure. Right: SRM flag rate when a random share of treated users is lost (n = 40,000, 200 simulations per point).](figures/cuped_srm.png){#fig-cuped width=88%}
+![Left: variance reduction on 8 simulated datasets (n = 8,000) with non-linear outcome structure. The cross-fitted model removes almost twice as much variance as a single covariate. Right: SRM flag rate when a random share of treated users is lost (n = 40,000, 200 simulations per point).](figures/cuped_srm.png){#fig-cuped width=88%}
 
 On 500 simulated experiments (n = 2,000, true effect 0.4, outcome-covariate correlation 0.5) the mean CUPED estimate was 0.405 against 0.401 unadjusted (Monte-Carlo se 0.003), so there was no detectable bias. The variance ratio was **0.735** against the theoretical $1 - \rho^2 = 0.75$, a 26.5% reduction. With non-linear outcomes, a gradient-boosting CUPAC covariate reduced variance by **45.6%**, against 25.2% for a single pre-period covariate. The SRM check raised no false alarms when no users were lost, and it flagged 1%, 8% and 94% of runs at losses of 1%, 2% and 5%. Small losses are genuinely hard to detect at this sample size, so SRM is a screen rather than a guarantee.
 
@@ -125,27 +167,26 @@ Welch type-I error under the null was 0.0472 (5,000 simulations, 200 per arm, un
 
 The demo is a simulated "checkout redesign" (n = 40,000, seed 7) in which segment effects of +0.15 (A) and -0.25 (C) are added to the true lift. I re-ran `build_readout` for this brief, and the output matches the README.
 
-![The readout for the demo experiment, rendered from the `build_readout` JSON (a faithful re-rendering rather than a browser screenshot of the dashboard).](figures/readout.png){#fig-readout width=74%}
+![The readout for the demo experiment, rendered from the `build_readout` JSON (a faithful re-rendering rather than a browser screenshot of the dashboard).](figures/readout.png){#fig-readout width=90%}
 
 The primary effect is +0.317 (95% CI 0.250 to 0.385) after CUPED, which removed 24.7% of the variance. SRM gives $p$ = 0.418. The mSPRT confidence sequence first excludes zero at n = 4,000 of 40,000, and all five O'Brien-Fleming checkpoints are crossed. Segments A and B are significant after Holm correction, while C is not. Cochran's Q across segments gives $p$ = 5e-7, flagging real heterogeneity. Re-running the same data with 3% of treated users removed trips the SRM check ($p$ = 1.3e-4 in the README run) and the status becomes `invalid_srm`.
 
-# What this demonstrates
+# What this means in practice
 
-- **Statistical judgement beyond running a t-test.** Choosing the right variance for ratio metrics, controlling error under continuous monitoring, and knowing when a result should not be trusted at all.
-- **Validation discipline.** Every method is checked against a simulator with known truth (type-I error, power, coverage, bias, boundary error rates), using fixed seeds and stated Monte-Carlo tolerances in 55 tests.
-- **Engineering around the statistics.** A typed configuration layer (pydantic), a REST API (`POST /experiments`, `/events`, `GET /analysis`, `/design/sample-size`, `/assign/{unit}`), an interactive dashboard with an SRM-bug toggle, and a reproducible results script.
-- **Honest reporting.** Conservative methods are labelled conservative, and a screening check is not presented as a guarantee.
+A product team using this readout can check results every day and still trust a "win", because the sequential tests keep false positives below 5% however often anyone looks. A pre-period covariate cuts the users a test needs (from 393 to 295 per arm in the sizing example), and a logging bug that breaks randomization stops the readout before anyone ships on it. What the results do not show is how the methods behave on real traffic, with heavy tails, interference between users or novelty effects that the simulator only approximates.
+
+The project also reflects how I work. The statistics go beyond running a t-test: the right variance for ratio metrics, error control under continuous monitoring, and rules for when a result should not be trusted at all. Every method is validated against known truth (type-I error, power, coverage, bias, boundary error rates) with fixed seeds and stated Monte-Carlo tolerances in 55 tests. The engineering around it includes a typed configuration layer (pydantic), a REST API (`POST /experiments`, `/events`, `GET /analysis`, `/design/sample-size`, `/assign/{unit}`), an interactive dashboard with an SRM-bug toggle and a reproducible results script.
 
 # Limitations and next steps
 
 **Limitations.**
 
 - Experiments are two-arm only (control plus one treatment). Multi-arm designs would need a family-wise adjustment over arms.
-- Randomisation is at the unit level with independent units. There is no cluster or network interference and no switchback design.
+- Randomization is at the unit level with independent units. There is no cluster or network interference and no switchback design.
 - The service keeps state in memory in one process and has no authentication. Persisting it would mean swapping `Store` for a database.
 - The sequential simulations assume normal data. With heavy tails and small samples, the plug-in variance is only asymptotically valid.
 - mSPRT is conservative (0.017 against nominal 0.05) and the mixing standard deviation $\tau$ affects power. The default in the readout is 0.1 times the metric sd unless pre-specified.
-- The T-learner validates ranking quality. It says nothing about causal identification beyond randomisation. All results are on simulated data, and I have not validated against production experiments.
+- The T-learner validates ranking quality. It says nothing about causal identification beyond randomization. All results are on simulated data, and I have not validated against production experiments.
 
 **Next steps.** The obvious additions are multi-arm support with a family-wise adjustment and a persistent store with authentication. After that come cluster-robust and switchback analyses, and always-valid methods that handle heavy-tailed data without a normality assumption.
 

@@ -12,7 +12,8 @@ from expplatform.sequential import msprt_path
 
 ACC, GREY, ORG, RED = "#1f4e9e", "#8a8f98", "#e69f00", "#c0392b"
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False,
-                     "font.family": "DejaVu Sans"})
+                     "font.family": "serif", "font.serif": ["STIXGeneral", "DejaVu Serif"],
+                     "mathtext.fontset": "stix"})
 HERE = Path(__file__).parent
 OUT = HERE / "figures"
 OUT.mkdir(exist_ok=True)
@@ -20,7 +21,7 @@ R = json.load(open(HERE.parent.parent / "examples" / "results.json"))
 
 
 def save(fig, name):
-    fig.savefig(OUT / name, dpi=200, bbox_inches="tight")
+    fig.savefig(OUT / name, dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -71,7 +72,7 @@ labs = ["Fixed\n(1 look)", "Naive peeking\n(50 looks)", "mSPRT", "O'Brien-\nFlem
 vals = [nk["fixed"], nk["naive_peeking"], nk["msprt"], nk["obf"]]
 bars = a.bar(labs, vals, color=[GREY, RED, ACC, ACC])
 a.axhline(0.05, ls="--", c="k", lw=0.8)
-a.text(2.2, 0.20, "dashed line = nominal 5%", ha="center", fontsize=7)
+a.text(2.0, 0.056, "nominal 5%", ha="center", va="bottom", fontsize=7, color="#333")
 for r_, v in zip(bars, vals):
     a.text(r_.get_x() + r_.get_width() / 2, v + 0.008, f"{v:.3f}", ha="center", fontsize=8)
 a.set_ylabel("False-positive rate (no true effect)")
@@ -197,11 +198,11 @@ for i, r in enumerate(rows):
     if i == 0:
         ax.plot([0.3, 9.7], [y0 - 0.2] * 2, c=GREY, lw=0.8)
 q = out["sequential"]
-ax.text(0.3, 1.2, f"Sequential: mSPRT rejected at n = {q['rejected_at_n']:,} of {out['n_units']:,}; "
-        f"O'Brien-Fleming checkpoints crossed: {sum(o['crossed'] for o in q['obf'])}/{len(q['obf'])} evaluated",
+ax.text(0.3, 1.2, f"Sequential: mSPRT rejected at n = {q['rejected_at_n']:,} of {out['n_units']:,}   |   "
+        f"O'Brien-Fleming: {sum(o['crossed'] for o in q['obf'])} of {len(q['obf'])} checkpoints crossed",
         fontsize=8)
 sg = out["segments"]
-ax.text(0.3, 0.6, "Segments: " + ";  ".join(
+ax.text(0.3, 0.6, "Segments: " + ",  ".join(
     f"{x['segment']} {x['estimate']:+.2f}{'*' if x['significant'] else ''}" for x in sg["segments"])
     + "   (* significant after Holm correction)", fontsize=8)
 save(fig, "readout.png")
