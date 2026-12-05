@@ -2,11 +2,27 @@
 
 [![CI](https://github.com/rkesseku/experimentation-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/rkesseku/experimentation-platform/actions/workflows/ci.yml)
 
+**The problem.** Companies launch features, prices and campaigns on the strength of A/B tests, and most bad launch decisions come from the process, not the math. People check the dashboard every day and stop at the first significant result, trust randomization without checking it, and show a campaign to everyone when only some users respond.
+
+**Headline.** In 1,000 A/A tests built from 2.1 million real Criteo users, checking 50 times and stopping at the first p < 0.05 declared a winner in **31 of every 100 tests where nothing had changed**. This platform's sequential readout did so in **0.5 of every 100**. On the same data it caught a randomization flaw that the standard check missed (the reported lift fell from +1.03 to +0.75 points), and its uplift models kept **76% of the ad's extra visits while showing the ad to 20% of users**.
+
+**Known bar.** Johari, Pekelis and Walsh (2019) warn that continuous monitoring can raise the false-positive rate fivefold even with 10,000 samples. On real traffic I measured a sixfold rise over the nominal 5%, and the sequential test kept it below 5%, which is the guarantee it is built to meet. The published uplift benchmark on the Criteo data (Diemert et al., 2021) reports results only as a chart, with a different curve metric, features and split, so a fair numeric comparison is not possible. Its finding that models only separate with about a million test users matches what I saw with 1.4 million.
+
+![Demo: peeking simulator, readout with a logging bug, and ad targeting by budget](docs/demo/demo.gif)
+
+**Try it.** `streamlit run app/streamlit_app.py` starts the demo shown above: change how often the dashboard is checked, add a logging bug that drops treated users, or pick an ad budget. The files for a free Hugging Face Space are in [`deploy/huggingface/`](deploy/huggingface/) (`bash scripts/build_space.sh`). The Space is not deployed yet.
+
+**Read more.** A two-page summary is in [`docs/brief/brief.pdf`](docs/brief/brief.pdf). Methods, every table and the simulation checks are in the [technical report](docs/brief/technical_report.pdf).
+
+## Technical details
+
+### Overview
+
 A Python library, FastAPI service and Streamlit dashboard for **designing, monitoring and analysing online A/B tests** with statistically defensible defaults: variance-reduced power analysis, deterministic bucketing with sample-ratio-mismatch and covariate-balance checks, CUPED/CUPAC, delta-method and doubly robust analysis, anytime-valid sequential monitoring, multiplicity control, guardrail non-inferiority tests, and uplift (heterogeneous-effect) models with uplift-curve evaluation.
 
 The methods are checked in two ways. A simulator with known ground truth backs the test suite. Two public randomized experiments show how the same readout behaves on real traffic: the **Criteo Uplift Prediction** data (13,979,592 users, display advertising, 85% treated) and the **Hillstrom MineThatData** e-mail test (64,000 customers, three arms).
 
-## Results on real experiments
+### Results on real experiments
 
 Every number below comes from `python examples/real_data.py` (fixed seeds, output in [`docs/results/real_data.json`](docs/results/real_data.json)). Sample sizes are stated with each result. The uplift models and the effect replays are the only places that use subsamples.
 
@@ -17,7 +33,7 @@ Every number below comes from `python examples/real_data.py` (fixed seeds, outpu
 * **Variance reduction depends on the data.** On Criteo a cross-fitted LightGBM covariate (CUPAC) cut the variance of the visit estimate by **30.8%** (CI 16.8% narrower), against 22.3% for the best single feature. On Hillstrom, past-year spend predicts two-week response so weakly that CUPED removed 0.4% of visit variance and CUPAC 2.4%.
 * **Uplift targeting.** On 1.4M held-out Criteo users, treating the top 20% ranked by an X-learner captures **76%** of all incremental visits (95% CI 71 to 81), or **89%** (82 to 98) after inverse-propensity weighting for the imbalance. Random targeting captures 20% by construction. A plain response model ranks users about as well. Its AUUC is higher than that of the T-, X- and DR-learners (paired bootstrap), and the causal forest trails it by only 0.1e-3.
 
-### Criteo: readout on all 13,979,592 users
+#### Criteo: readout on all 13,979,592 users
 
 | Visit (control rate 3.82%) | Effect, pp [95% CI] | Variance cut | CI width shrink |
 |---|---|---|---|
@@ -30,7 +46,7 @@ Conversion (control rate 0.194%): unadjusted +0.115 pp [0.109, 0.122], CUPED on 
 
 The four estimates disagree by more than their intervals allow, and the balance check explains why. Under clean randomization CUPED changes only the variance, not the expected estimate. Here the arms differ slightly before treatment, so each adjustment removes a different share of that pre-existing gap. AIPW is consistent when either its outcome models or its propensity model is right, so I treat +0.75 pp as the best estimate and the spread from 0.63 to 1.03 as the cost of imperfect randomization. Criteo describes the data as pooled from several incrementality tests. Differences in treated share between those tests would produce this pattern, but I cannot verify that from the released file. A classifier check on 1,000,000 users gave AUC 0.504 against 0.501 for shuffled labels, so the imbalance is small per user and only shows up at this scale.
 
-### Hillstrom: three-arm e-mail test on all 64,000 customers
+#### Hillstrom: three-arm e-mail test on all 64,000 customers
 
 SRM p = 0.904 (21,307 men's, 21,387 women's, 21,306 control). Effects of each e-mail against no e-mail, CUPAC-adjusted:
 
@@ -41,7 +57,7 @@ SRM p = 0.904 (21,307 men's, 21,387 women's, 21,306 control). Effects of each e-
 
 All six tests survive Holm and Benjamini-Hochberg correction (largest Holm-adjusted p = 0.0011). The control visit rate is 10.6%. CUPAC shrank the visit CI by 1.2% and the spend CI by 0.01%, so on this data covariate adjustment costs nothing but buys almost nothing. Visit effects did not differ by purchase channel (Cochran Q p = 0.80 for men's, 0.97 for women's). The mSPRT stopped after about 2,130 of roughly 42,650 customers in each comparison.
 
-### A/A false-positive rates on real outcomes
+#### A/A false-positive rates on real outcomes
 
 Each split shuffles one control group, assigns half of it to a pseudo-treatment and looks 50 times at equal steps (alpha = 0.05, mSPRT mixing sd = 0.1 times the outcome sd). Wilson 95% intervals are in brackets.
 
@@ -56,7 +72,7 @@ The real-data rates match the simulation (naive 0.322, mSPRT 0.017, O'Brien-Flem
 
 **Power on real effects.** I streamed 500 random subsamples of the Criteo experiment in random order (50,000 users each for visit, 200,000 for conversion). The mSPRT detected the visit effect in 91.8% of replays and stopped after 40% of the subsample on average. A single fixed look detected it in 98.2%, and O'Brien-Fleming in 98.6% after 57% of the subsample on average. For conversion the rates were 84.2% (mSPRT), 97.6% (fixed) and 97.0% (O'Brien-Fleming). The mSPRT pays a few points of power for the right to look at any time.
 
-### Uplift models on Criteo
+#### Uplift models on Criteo
 
 A 20% random sample of users (2,797,999) is split 50/50 into train and test, with visit as the outcome. The T-, X- and DR-learners use LightGBM outcome models. The causal forest (EconML GRF) is trained on 300,000 of the training users. The "response model" predicts the visit probability under treatment and ignores the control group, which is the usual marketing baseline. Curves are evaluated on the 1,398,911 test users with 200 Poisson-bootstrap replicates, holding the models fixed. The IPW column weights each test user by the inverse of a cross-fitted propensity to correct the imbalance found above.
 
@@ -71,7 +87,7 @@ A 20% random sample of users (2,797,999) is split 50/50 into train and test, wit
 
 Every model concentrates the effect far beyond what random targeting achieves. Users in the X-learner's top 10% show a visit lift of 6.1 pp, against 1.03 pp on average. The dedicated uplift learners do not beat the response model, though. Paired AUUC differences against it are negative for the T-learner (-0.5e-3, CI -1.0e-3 to -0.1e-3), the X-learner and the DR-learner, and the causal forest trails by only 0.1e-3 (CI from -0.2e-3 to just below zero). On this data the users who respond most to ads are also the users most likely to visit anyway, so the cheaper model does the same job. Without weighting, the T- and X-learners place more of the effect in the top 10% (+6 points against the response model, CI 1 to 12 for the X-learner), but that edge disappears after IPW weighting.
 
-## The problem
+### Common failure modes
 
 Most experimentation mistakes are procedural rather than arithmetic:
 
@@ -83,14 +99,14 @@ Most experimentation mistakes are procedural rather than arithmetic:
 
 This project packages the countermeasures behind one readout.
 
-## Data and licences
+### Data and licences
 
 * **Criteo Uplift Prediction Dataset v2.1** (Diemert et al., 2018), CC BY-NC-SA 4.0, downloaded from the official Hugging Face mirror `criteo/criteo-uplift`: 13,979,592 rows, 12 anonymised features, `treatment`, `visit`, `conversion` and `exposure`. Non-commercial use only.
 * **Hillstrom MineThatData E-Mail Analytics and Data Mining Challenge** (Hillstrom, 2008), from minethatdata.com: 64,000 customers randomized to a men's e-mail, a women's e-mail or no e-mail. The file has no stated licence. It was published for public analysis and is cited here to the author's blog post.
 
 Raw files stay in `data/raw/` and are not committed. `scripts/download_data.sh` fetches them. The tests use small synthetic fixtures and need no download.
 
-## Architecture
+### Architecture
 
 ```
 src/expplatform/
@@ -112,12 +128,15 @@ src/expplatform/
   report.py       build_readout(): one JSON for SRM, effects, guardrails, sequential, segments
   config.py       pydantic experiment/metric specs
   api.py          FastAPI service (design, assignment, event ingest, analysis endpoints)
-  dashboard.py    Streamlit readout
+  dashboard.py    Streamlit readout (render_readout is shared with the demo)
   demo.py         demo scenarios shared by the dashboard, the CLI demo and the results script
-tests/            70 tests; Monte-Carlo checks use fixed seeds and stated tolerances
+tests/            74 tests; Monte-Carlo checks use fixed seeds and stated tolerances
+app/streamlit_app.py            public demo, deployable to Hugging Face Spaces
 examples/reproduce_results.py   regenerates the simulation numbers
 examples/real_data.py           regenerates the real-data numbers (docs/results/real_data.json)
 scripts/download_data.sh        fetches the two public data sets into data/raw/
+scripts/build_space.sh          assembles the Hugging Face Space in build/space/
+scripts/record_demo_gif.py      records docs/demo/demo.gif from a running demo
 ```
 
 ```
@@ -139,7 +158,7 @@ scripts/download_data.sh        fetches the two public data sets into data/raw/
    +--> dashboard.py
 ```
 
-## Methods
+### Methods
 
 **Design.** For a mean difference `delta` with per-unit sd `sigma`, allocation ratio `k = n_t/n_c` and covariate `R^2 = r2`:
 `n_c = (z_{1-a/2} + z_{power})^2 * sigma^2 (1 - r2)(1 + 1/k) / delta^2`.
@@ -166,13 +185,14 @@ is a non-negative martingale under H0, so by Ville's inequality `P(sup_n Lambda_
 
 **Replays** (`replay.py`). `aa_replay` splits one recorded arm into random halves and streams it in random order through the fixed-horizon, naive, mSPRT and O'Brien-Fleming rules. `effect_replay` does the same with random subsamples of a real treatment-control experiment. Both work from cumulative sums, so a replay of 2 million users costs one permutation.
 
-## Quick start
+### Quick start
 
 ```bash
 pip install -e ".[dev,dashboard]"          # add ",econml" for the EconML backend
 pytest -q                                   # ~40-60 s
 python -m expplatform.demo                  # text readout on simulated data
-streamlit run src/expplatform/dashboard.py  # dashboard (toggle an SRM bug in the sidebar)
+streamlit run app/streamlit_app.py          # public demo (peeking, readout, targeting)
+streamlit run src/expplatform/dashboard.py  # full dashboard, also takes a CSV upload
 uvicorn expplatform.api:app --reload        # API docs at http://127.0.0.1:8000/docs
 python examples/reproduce_results.py        # regenerate the simulation numbers (~75 s)
 bash scripts/download_data.sh               # Criteo (~311 MB) and Hillstrom (~4 MB) into data/raw/
@@ -201,7 +221,7 @@ curl localhost:8000/experiments/$ID/analysis
 
 Events are unit-level rows (`unit_id`, `variant`, optional `ts`, metric and covariate columns). Other endpoints: `POST /design/sample-size`, `GET /experiments/{id}/assign/{unit_id}`.
 
-## Simulation checks
+### Simulation checks
 
 Produced by `examples/reproduce_results.py` (simulated data with known truth, seeds stated, output in `examples/results.json`).
 
@@ -225,7 +245,7 @@ Power with a true effect of 0.1 sd (20,000 simulations, seed 2027, mSPRT tau = 0
 
 **End-to-end readout** (simulated "checkout redesign", n = 40,000, seed 7, true average primary effect about +0.275 with segment effects): the primary effect was +0.317, 95% CI [0.250, 0.385] with CUPED (24.7% variance reduction), and SRM p = 0.418. mSPRT rejected at n = 4,000 of 40,000. Segments A and B were significant after Holm correction, with Cochran Q p = 5e-7. Losing 3% of treated users in the same data trips the SRM check (p = 1.3e-4) and the readout is marked `invalid_srm`.
 
-## Limitations
+### Limitations
 
 * The analysis is two-arm per comparison (control plus one treatment). Hillstrom's two e-mails are each compared with control and the six tests corrected together. A dedicated multi-arm readout is not implemented.
 * Criteo fails the covariate-balance check. The AIPW estimate corrects for observed features only, and the data card does not say how the pooled tests were randomized, so the true average effect may differ from +0.75 pp. The A/A results use the control group alone and are not affected.
@@ -235,13 +255,15 @@ Power with a true effect of 0.1 sd (20,000 simulations, seed 2027, mSPRT tau = 0
 * Randomisation is at the unit level with independent units. Cluster/network interference and switchback designs are not covered.
 * The service keeps state in memory (one process). Swap `Store` for a database to persist it. There is no authentication.
 
-## References
+### References
 
 * Athey, S., Tibshirani, J., & Wager, S. (2019). Generalized random forests. *Annals of Statistics, 47*(2), 1148-1178.
 * Deng, A., Xu, Y., Kohavi, R., & Walker, T. (2013). Improving the sensitivity of online controlled experiments by utilizing pre-experiment data. *WSDM*.
 * Diemert, E., Betlei, A., Renaudin, C., & Amini, M.-R. (2018). A large scale benchmark for uplift modeling. *AdKDD & TargetAd Workshop, KDD*.
+* Diemert, E., Betlei, A., Renaudin, C., Amini, M.-R., Gregoir, T., & Rahier, T. (2021). A large scale benchmark for individual treatment effect prediction and uplift modeling. arXiv:2111.10106.
 * Hillstrom, K. (2008). The MineThatData e-mail analytics and data mining challenge. MineThatData blog.
 * Johari, R., Koomen, P., Pekelis, L., & Walsh, D. (2017). Peeking at A/B tests. *KDD*.
+* Johari, R., Pekelis, L., & Walsh, D. J. (2019). Always valid inference: Continuous monitoring of A/B tests. arXiv:1512.04922v3.
 * Kennedy, E. H. (2023). Towards optimal doubly robust estimation of heterogeneous causal effects. *Electronic Journal of Statistics, 17*(2), 3008-3049.
 * Künzel, S. R., Sekhon, J. S., Bickel, P. J., & Yu, B. (2019). Metalearners for estimating heterogeneous treatment effects using machine learning. *PNAS, 116*(10), 4156-4165.
 

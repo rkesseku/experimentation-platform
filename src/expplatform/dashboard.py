@@ -3,7 +3,8 @@
 Run:  streamlit run src/expplatform/dashboard.py
 
 Uses simulated data by default (toggle an SRM bug to see the alarm), or upload a unit-level CSV
-with ``unit_id, variant, ts, y, x_pre, ...`` columns.
+with ``unit_id, variant, ts, y, x_pre, ...`` columns. ``render_readout`` is also used by the
+public demo in ``app/streamlit_app.py``.
 """
 
 from __future__ import annotations
@@ -28,25 +29,9 @@ def _banner(out: dict) -> None:
      st.success if status == "ship_candidate" else st.info)(msg)
 
 
-def main() -> None:
-    st.set_page_config(page_title="Experiment readout", layout="wide")
-    st.title("Experiment readout")
-    with st.sidebar:
-        src = st.radio("Data", ["Simulated demo", "Upload CSV"])
-        if src == "Simulated demo":
-            seed = st.number_input("Seed", 0, 10_000, 7)
-            n = st.slider("Units", 5_000, 100_000, 40_000, step=5_000)
-            srm = st.slider("SRM bug: fraction of treated units lost", 0.0, 0.1, 0.0, 0.005)
-            df = demo_frame(int(seed), int(n), srm)
-            check = True
-        else:
-            up = st.file_uploader("Unit-level CSV", type="csv")
-            if up is None:
-                st.stop()
-            df = pd.read_csv(up)
-            check = st.checkbox("Units were hash-assigned by this platform (re-check)", False)
-    cfg = demo_config()
-    out = build_readout(df, cfg, check_assignment=check)
+def render_readout(df: pd.DataFrame, check: bool = True) -> dict:
+    """Build and draw the readout for a unit-level frame. Returns the readout dict."""
+    out = build_readout(df, demo_config(), check_assignment=check)
     _banner(out)
 
     c1, c2, c3 = st.columns(3)
@@ -82,6 +67,7 @@ def main() -> None:
         ax.set_ylabel("effect")
         ax.legend()
         st.pyplot(fig)
+        plt.close(fig)
         st.caption(f"mSPRT rejects H0 at n = {seq['rejected_at_n']}" if seq["rejected_at_n"]
                    else "mSPRT has not rejected H0.")
         if seq["obf"]:
@@ -94,6 +80,28 @@ def main() -> None:
             ["segment", "estimate", "ci_low", "ci_high", "p_value", "p_adjusted", "significant"]],
             width="stretch")
         st.caption(f"Heterogeneity (Cochran Q) p = {out['segments']['q_p_value']:.4f}")
+    return out
 
 
-main()
+def main() -> None:
+    st.set_page_config(page_title="Experiment readout", layout="wide")
+    st.title("Experiment readout")
+    with st.sidebar:
+        src = st.radio("Data", ["Simulated demo", "Upload CSV"])
+        if src == "Simulated demo":
+            seed = st.number_input("Seed", 0, 10_000, 7)
+            n = st.slider("Units", 5_000, 100_000, 40_000, step=5_000)
+            srm = st.slider("SRM bug: fraction of treated units lost", 0.0, 0.1, 0.0, 0.005)
+            df = demo_frame(int(seed), int(n), srm)
+            check = True
+        else:
+            up = st.file_uploader("Unit-level CSV", type="csv")
+            if up is None:
+                st.stop()
+            df = pd.read_csv(up)
+            check = st.checkbox("Units were hash-assigned by this platform (re-check)", False)
+    render_readout(df, check)
+
+
+if __name__ == "__main__":
+    main()

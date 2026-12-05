@@ -1,0 +1,226 @@
+---
+bibliography: references.bib
+csl: apa.csl
+citeproc: true
+link-citations: true
+link-bibliography: true
+linkcolor: "#1f4e9e"
+format:
+  typst:
+    papersize: us-letter
+    margin: {x: 1in, top: 1in, bottom: 0.95in}
+    fontsize: 10.5pt
+    mainfont: "Libertinus Serif"
+    section-numbering: "1.1"
+    toc: false
+---
+
+```{=typst}
+#set text(font: "Libertinus Serif", size: 10.5pt, hyphenate: true, lang: "en")
+#set par(justify: true, leading: 0.6em, spacing: 0.95em, first-line-indent: (amount: 1.2em, all: false))
+#show raw: set text(font: "DejaVu Sans Mono", size: 8.6pt)
+#show link: set text(fill: rgb("#1a3d7c"))
+#show cite: set text(fill: rgb("#1a3d7c"))
+#show <refs>: set par(hanging-indent: 0.5in, first-line-indent: 0pt, justify: false)
+#set bibliography(title: "References")
+#show bibliography: set text(size: 9.5pt)
+#show bibliography: set par(justify: false)
+// Headings: black, numbered, compact
+#show heading: set text(fill: black)
+#show heading.where(level: 1): it => block(above: 1.35em, below: 0.7em)[#set text(size: 12pt, weight: "bold"); #it]
+#show heading.where(level: 2): it => block(above: 1.1em, below: 0.55em)[#set text(size: 10.5pt, weight: "bold", style: "italic"); #it]
+#show heading.where(level: 3): it => block(above: 0.9em, below: 0.4em)[#set text(size: 10.5pt, weight: "regular", style: "italic"); #it]
+// Booktabs tables, captions above tables and below figures, 9.5pt captions with bold labels
+#set table.hline(stroke: 0.5pt)
+#show table: it => box(stroke: (top: 0.9pt, bottom: 0.9pt), it)
+#show table: set text(size: 9.3pt)
+#show table: set par(justify: false)
+#show figure.where(kind: table): set figure.caption(position: top)
+#show figure.caption: set text(size: 9.3pt)
+#show figure.caption: set par(justify: true, first-line-indent: 0pt)
+#show figure.caption: it => context [#strong[#it.supplement~#it.counter.display(it.numbering).] #it.body]
+#set figure(gap: 0.8em)
+#show figure: set block(above: 1.3em, below: 1.3em)
+#set list(indent: 0.9em, body-indent: 0.5em)
+#set enum(indent: 0.9em, body-indent: 0.5em)
+// Running head from page 2, centered page number
+#set page(
+  header: context { if counter(page).get().first() > 1 [
+    #set text(size: 8.5pt, fill: rgb("#555555"))
+    #smallcaps[R. Kesseku] #h(1fr) #emph[Online Experimentation Platform]
+    #v(-0.55em) #line(length: 100%, stroke: 0.4pt + rgb("#999999"))
+  ] },
+  numbering: "1",
+  footer: context {
+    set text(size: 8.5pt)
+    if counter(page).get().first() == 1 {
+      line(length: 28%, stroke: 0.4pt + rgb("#999999"))
+      v(-0.4em)
+      text(fill: rgb("#444444"))[Code, data and reproduction steps: #link("https://github.com/rkesseku/experimentation-platform")[github.com/rkesseku/experimentation-platform]]
+      v(-0.1em)
+    }
+    align(center, counter(page).display("1"))
+  },
+)
+#let keyresults(body) = block(width: 100%, inset: (x: 10pt, y: 8pt), stroke: (top: 0.6pt, bottom: 0.6pt), above: 1em, below: 1.2em)[
+  #set text(size: 9.6pt)
+  #set par(first-line-indent: 0pt, justify: false)
+  #text(weight: "bold", size: 9.6pt)[Key results] \
+  #body
+]
+// Title block
+#align(center)[
+  #set par(justify: false, first-line-indent: 0pt)
+  #v(0.2em)
+  #text(size: 16.5pt, weight: "bold")[Online Experimentation Platform]
+  #v(0.35em)
+  #text(size: 11.5pt, style: "italic")[Peeking control, variance reduction, randomization checks and uplift targeting, tested on 14 million users from two public randomized experiments]
+  #v(0.9em)
+  #text(size: 11pt)[Reagan Kesseku, Ph.D.]
+  #v(0.15em)
+  #text(size: 9.5pt, style: "italic")[Technical report. The two-page summary is brief.pdf in the same folder.]
+  #v(0.2em)
+]
+#v(0.6em)
+#pad(x: 0.45in)[
+  #set text(size: 9.6pt)
+  #set par(first-line-indent: 0pt, justify: true)
+  #align(center)[#text(weight: "bold", size: 9.6pt)[Abstract]]
+  #v(-0.2em)
+  Online A/B tests usually go wrong in the process around the statistics. Teams stop at the first significant result, trust randomization without checking it and test many metrics at once. I built a Python library, FastAPI service and Streamlit dashboard that turn unit-level events into one readout, and I tested it on two public randomized experiments: Criteo's ad-incrementality data (13,979,592 users) and the Hillstrom e-mail test (64,000 customers). In 1,000 random A/A splits of the 2.1 million Criteo control users, naive peeking at 50 looks produced a false positive 30.8% of the time, against 0.5% for the mSPRT. Criteo passed the sample-ratio check but failed a covariate-balance check on all 12 features, and a doubly robust estimate put the visit lift at +0.75 percentage points rather than the unadjusted +1.03. A cross-fitted covariate cut the variance of the Criteo estimate by 30.8% but did almost nothing on Hillstrom (2.4%). On 1.4 million held-out users, treating the top 20% ranked by an X-learner captured 76% of incremental visits (89% after propensity weighting). A plain response model did as well as the dedicated uplift learners.
+  #v(0.3em)
+  #emph[Keywords:] A/B testing, sequential testing, CUPED, covariate balance, uplift modeling
+]
+```
+
+```{=typst}
+#keyresults[
+- Real A/A splits (Criteo control, 2.1M users, 1,000 splits, 50 looks): naive peeking 30.8% false positives, mSPRT 0.5%, O'Brien-Fleming 5.9%, one fixed look 5.3%
+- Criteo passes SRM (p = 0.999) but fails covariate balance on all 12 features. Visit lift +1.03 pp unadjusted, +0.75 pp (95% CI 0.72 to 0.77) with AIPW
+- Variance cut by a cross-fitted LightGBM covariate: 30.8% on Criteo visit, 2.4% on Hillstrom visit
+- Uplift on 1.4M held-out users: top 20% by X-learner holds 76% of the effect (random 20%). A response model matches the uplift learners
+- 70 tests, offline fixtures. Stack: Python, NumPy/SciPy/pandas, scikit-learn, LightGBM, EconML, FastAPI, Streamlit, pydantic, pytest
+]
+```
+
+# The problem
+
+An A/B test randomly splits users into a *control* group and a *treatment* group (for example, no ad and an ad) and compares an outcome such as the visit rate. The arithmetic of the comparison is easy. What goes wrong in practice is the process around it, and each failure produces a confident but wrong decision:
+
+- **Peeking.** Teams watch a live dashboard and stop the moment the result looks significant. Each extra look is another chance for noise to cross the threshold.
+- **Randomization that is not clean.** A logging bug or a mix of test cells can make the arms differ before treatment. The sample-ratio mismatch (SRM) check catches lost users but not shifted ones.
+- **Wasted sample.** Pre-experiment behavior predicts part of the outcome. A good analysis uses it to shrink noise, but how much it helps depends on the data.
+- **Average effects only.** A positive average says nothing about *whom* to treat. Targeting needs uplift models, and their value has to be measured on held-out users.
+
+This project packages the standard countermeasures behind one readout. I first validated every method on a simulator with known truth and then ran the same code on real experiments, where the answer is not known in advance and some checks fail.
+
+# Data and approach
+
+## Data
+
+The **Criteo Uplift Prediction Dataset v2.1** [@diemert2018] (CC BY-NC-SA 4.0) holds 13,979,592 users from incrementality tests on display advertising, with 85% treated. Each user has 12 anonymised pre-treatment features and three binary outcomes, of which I use `visit` (3.82% in control) and `conversion` (0.194%). The **Hillstrom MineThatData** e-mail test [@hillstrom2008] randomized 64,000 recent customers into equal thirds: a men's e-mail, a women's e-mail or no e-mail. It records past-year spend, recency and purchase channel before randomization, and visits, conversions and spend in the two weeks after. Neither file goes into the repository. A script downloads them, and the tests use small synthetic fixtures. The simulator from the original version still backs the unit tests, because only simulated data have a known true effect.
+
+## How a readout is produced
+
+1. **Audit.** Test arm counts against the intended split (SRM), test every pre-treatment feature for balance and, for traffic this platform assigned, re-derive each variant from its hash.
+2. **Estimate.** Estimate variance-reduced effects with confidence intervals and correct for multiplicity across metrics. When balance fails, add a doubly robust estimate.
+3. **Monitor.** Track the primary metric with anytime-valid sequential tests.
+4. **Target.** Fit uplift models on a training split and score them on held-out users with uplift curves.
+
+![Modules and data flow. Real (Criteo, Hillstrom) or simulated unit-level events pass through the audit, effect estimation, sequential monitoring and uplift modules, and `report.py` assembles one JSON readout for the API and dashboard.](figures/architecture.png){#fig-arch width=88%}
+
+# Methods and design decisions
+
+**Balance and SRM.** The SRM check [@fabijan2019] is a chi-square test of arm counts, flagged at $p < 0.001$. The balance check computes the standardized mean difference of every pre-treatment feature and a Welch z-test, Holm-corrected across features and flagged at the same level. A cross-fitted classifier that tries to predict treatment from the features gives a single summary (AUC 0.5 means nothing to predict). *Why both:* SRM only sees how many users each arm has, not who they are.
+
+**Effects and variance reduction.** Binary outcomes use a two-proportion z-test. *CUPED* [@deng2013cuped] subtracts $\theta (X - \bar{X})$ with a pre-treatment covariate $X$, which removes the share $\rho^2$ of the variance. *CUPAC* uses as $X$ a cross-fitted LightGBM [@ke2017lightgbm] prediction of the outcome from all pre-treatment features. Both leave the estimate unbiased only if the arms are balanced on $X$. When they are not, I add the augmented IPW (AIPW) estimate, $\hat\tau = n^{-1}\sum_i [\hat\mu_1 - \hat\mu_0 + T_i(Y_i - \hat\mu_1)/\hat e - (1-T_i)(Y_i - \hat\mu_0)/(1-\hat e)]$, with cross-fitted outcome models $\hat\mu$ and propensity $\hat e$. It is consistent if either set of models is right. Holm's procedure [@holm1979] or Benjamini-Hochberg [@benjamini1995] corrects across metrics.
+
+**Sequential monitoring.** The mSPRT [@johari2017] places a normal mixing prior (sd $\tau$) on the effect. Its likelihood ratio is a non-negative martingale under the null, so by Ville's inequality the chance that it ever reaches $1/\alpha$ is at most $\alpha$, however often anyone looks. Inverting it gives a confidence sequence [@howard2021]. For a fixed number of looks, Lan-DeMets O'Brien-Fleming boundaries come from numerical integration of the surviving Brownian-motion density. In the real-data *A/A replay*, one control group is shuffled, half of it is labelled as a pseudo-treatment and the data are streamed in random order with 50 looks. Every rejection is then a false positive. The *effect replay* streams random subsamples of the real experiment to measure power and stopping time.
+
+**Uplift models.** The T-learner fits one outcome model per arm and subtracts. The X-learner [@kunzel2019] regresses imputed individual effects on the features in each arm and blends the two. The DR-learner [@kennedy2023] regresses the cross-fitted AIPW pseudo-outcome on the features. The causal forest [@athey2019grf] splits on effect heterogeneity directly. As a baseline, a *response model* ranks users by their predicted visit probability under treatment, which is what many marketing teams do. Models are scored with the uplift curve [@radcliffe2007]. For the top fraction $\phi$ of test users by score, $U(\phi) = \phi\,(\bar Y_{T} - \bar Y_{C})$ is the extra outcome per user in the whole population if only that group were treated, and it is unbiased under randomization. $U(\phi)/U(1)$ is the share of the total effect captured. AUUC is reported net of random targeting. Intervals come from 200 Poisson-bootstrap replicates that share weights across models, so model differences get paired intervals.
+
+# Results
+
+All numbers come from `examples/real_data.py` with fixed seeds (output in `docs/results/real_data.json`). Readouts use every user. The uplift study uses a 20% random sample of Criteo users, and the effect replays use subsamples of 50,000 and 200,000.
+
+## Peeking on real outcomes
+
+![False-positive rates in A/A replays on real control-group outcomes (50 looks, alpha = 0.05, bars with Wilson 95% intervals). Naive peeking rejects in 27% to 33% of splits on every outcome, including Hillstrom spend, which is 99.4% zeros. The mSPRT stays below 2%, and O'Brien-Fleming and the fixed test stay close to the nominal 5% (dashed line).](figures/real_aa.png){#fig-aa width=100%}
+
+The real-data rates in @fig-aa reproduce the simulation, where naive peeking gave 32.2%, the mSPRT 1.7% and O'Brien-Fleming 4.8% in 20,000 simulated experiments. Heavy tails did not break the mSPRT. On Hillstrom spend, with skewness 26, it rejected in 0.5% of 2,000 splits. The O'Brien-Fleming rates on Criteo (5.9% and 6.1%) sit slightly above 5%, but their intervals include it. The price of anytime validity shows up in the effect replay. On 500 random subsamples of 50,000 Criteo users, the mSPRT detected the visit effect in 91.8% of replays, against 98.2% for one fixed look and 98.6% for O'Brien-Fleming. It stopped after 40% of the subsample on average. For conversion (200,000 users per replay) the rates were 84.2%, 97.6% and 97.0%.
+
+## Randomization checks and the average effect
+
+Criteo passes the SRM check easily. The observed treated share is 0.85000 against a design of 0.85 ($p$ = 0.999). The balance check fails. All 12 features differ between arms with Holm-adjusted $p$ below $10^{-11}$, although the largest standardized difference is only 0.049 (feature f3). A classifier on 1,000,000 users could barely tell the arms apart (AUC 0.504 against 0.501 with shuffled labels), and the cross-fitted propensity on all users had AUC 0.510. The imbalance is small per user, but with 14 million users it is far larger than the sampling noise, and it moves the estimates (@tbl-criteo).
+
+| Visit, all 13,979,592 users | Effect, pp [95% CI] | Variance cut | CI shrink |
+|------------------------------------|------------------------|-------------|-----------|
+| Unadjusted difference | +1.034 [1.006, 1.063] | | |
+| CUPED on f9 (best single feature) | +0.786 [0.761, 0.811] | 22.3% | 11.9% |
+| CUPAC, cross-fitted LightGBM | +0.634 [0.611, 0.658] | **30.8%** | **16.8%** |
+| AIPW, cross-fitted nuisances | **+0.749** [0.724, 0.774] | | |
+
+: Criteo visit effect by estimator. Under clean randomization these rows would share one expected value and differ only in precision. Here they disagree by more than their intervals allow, because each adjustment removes a different share of the pre-treatment gap. AIPW is the estimate I would report. For conversion the same pattern holds: +0.115 pp unadjusted, +0.101 pp [0.094, 0.108] with AIPW, and a CUPAC variance cut of 12.9%. {#tbl-criteo}
+
+![Left: the Criteo visit effect under four estimators. Right: variance removed by CUPED (one covariate) and CUPAC (cross-fitted model) on each data set. Criteo's features predict visits well. Hillstrom's purchase history barely predicts two-week response.](figures/real_adjust.png){#fig-adjust width=100%}
+
+Criteo describes the data as pooled from several incrementality tests. If those tests used different treated shares, pooling would create this kind of imbalance, but the released file does not let me check. Hillstrom passes both checks (SRM $p$ = 0.904, largest standardized difference 0.014, smallest Holm $p$ = 1.0). Its effects are large and clear. The men's e-mail raised the visit rate by 7.61 pp [6.95, 8.26] from a control rate of 10.6%, and spend per customer by \$0.77 [0.48, 1.05]. The women's e-mail raised visits by 4.55 pp [3.92, 5.18] and spend by \$0.42 [0.17, 0.68]. All six visit, conversion and spend comparisons survive Holm correction (largest adjusted $p$ = 0.0011), and channel showed no heterogeneity (Cochran's Q $p$ = 0.80 and 0.97). Covariate adjustment helped very little on Hillstrom (@fig-adjust). CUPAC narrowed the visit interval by 1.2% and the spend interval by about 0.01%, because past-year spend says little about who visits in the two weeks after an e-mail.
+
+## Uplift targeting
+
+A 20% random sample of Criteo (2,797,999 users) was split in half for training and testing, with visit as the outcome. @tbl-uplift and @fig-uplift score each model on the 1,398,911 test users. Because of the imbalance found above, I also report curves with inverse-propensity weights from a propensity model cross-fitted on the test set.
+
+| Model | AUUC gain ×10³ [95% CI] | Top 10% share | Top 20% share | Top 20%, IPW |
+|-------------------|----------------------|--------------|--------------|--------------|
+| Random targeting | −0.1 [−0.4, 0.1] | 9% | 17% | 14% |
+| Response model | **3.6** [3.2, 3.9] | 53% | 73% | 92% |
+| T-learner | 3.0 [2.7, 3.4] | 60% | 74% | 86% |
+| X-learner | 3.1 [2.8, 3.5] | 60% | **76%** | 89% |
+| DR-learner | 2.7 [2.3, 3.1] | 56% | 70% | 87% |
+| Causal forest | 3.4 [3.0, 3.8] | 52% | 75% | **94%** |
+
+: Uplift models on 1,398,911 held-out Criteo users. AUUC gain is the area between the model's uplift curve and the random line. The share columns give the fraction of all incremental visits that comes from the top 10% or 20% of users by score. Bold marks the best value in each column. The causal forest was trained on 300,000 users and the other learners on 1,399,088. {#tbl-uplift}
+
+![Left: share of the total visit effect captured as more users are targeted, with inverse-propensity weights. Every model captures most of the effect in the first 15% to 20% of users. Right: share captured by the top 20% with bootstrap 95% intervals.](figures/real_uplift.png){#fig-uplift width=100%}
+
+Every model concentrates the effect far beyond what random targeting achieves. Users in the X-learner's top 10% have a visit lift of 6.1 pp, against 1.03 pp on average. Treating the top 20% would deliver about three quarters of the incremental visits unweighted, and close to nine tenths with propensity weights, while showing ads to a fifth of users. The dedicated uplift learners did not beat the simple response model, though. In paired bootstrap comparisons the response model's AUUC exceeds the T-learner's by 0.5 ×10⁻³ (95% CI 0.1 to 1.0), and it also exceeds the X- and DR-learners'. The causal forest trails it by only 0.1 ×10⁻³. The T- and X-learners place 6 points more of the effect in the top 10% without weighting (X-learner CI 1 to 12 points), but that edge vanishes with propensity weights. On this data the users whom ads move most are also the users most likely to visit anyway.
+
+## Checks on simulated ground truth
+
+The simulator remains the place where correctness is proven, because only there is the true effect known. With no true effect and 50 looks, naive peeking gave 32.2% false positives in 20,000 simulated experiments, the mSPRT 1.7% and O'Brien-Fleming 4.8%. CUPED cut variance by 26.5% against a theoretical 25%, with no detectable bias. Welch type-I error was 0.047, simulated power at the calculator's sample size was 0.802 against a target of 0.80, and delta-method intervals for ratio metrics covered the truth 94.9% of the time. The SRM check flagged 94% of runs in which 5% of treated users were lost. The 70 tests check these properties with fixed seeds and stated Monte-Carlo tolerances.
+
+# What this means in practice
+
+On real traffic, a team that peeks at a standard dashboard will see a false "win" in roughly three A/A tests out of ten. The sequential readout keeps that below 2% at a cost of a few points of power. The larger lesson from Criteo is that a passing SRM check does not prove clean randomization. A balance check on pre-treatment features takes seconds, and here it changed the reported lift by more than a quarter. Variance reduction is worth running by default because it rarely hurts, but its value depends on how well pre-period data predict the outcome: a third of the variance on Criteo, almost none on Hillstrom. For targeting, the gain over random is large, yet the simplest model was as good as the dedicated uplift learners, so a team should benchmark against a response model before paying for a more complex one.
+
+# Limitations and next steps
+
+**Limitations.**
+
+- The AIPW estimate corrects for observed features only. The Criteo data card does not describe how the pooled tests were randomized, so the true average effect may differ from +0.75 pp. The A/A results use the control group alone and are not affected.
+- Neither data set has a pre-period copy of the outcome, which is what CUPED usually runs on in production. The variance cuts here are likely lower bounds for platforms that log pre-period behavior.
+- The replays stream users in random order. Real experiments arrive in time order with weekday and novelty effects, which these files do not record.
+- Uplift intervals hold the fitted models fixed and cover test-set noise only. The causal forest was trained on a smaller sample for memory reasons. Criteo's licence is non-commercial.
+- The readout handles two arms per comparison, units are assumed independent, and the service keeps state in memory without authentication.
+
+**Next steps.** A natural next step is a time-ordered public experiment with pre-period outcomes, to test CUPED and the sequential rules under drift. After that come policy evaluation of targeting rules at fixed budgets, and multi-arm readouts with a family-wise adjustment over arms.
+
+# How to run it
+
+```
+pip install -e ".[dev,dashboard]"          # add ",econml" for the causal forest
+pytest -q                                   # 70 tests, offline, about 3-4 min
+bash scripts/download_data.sh               # Criteo + Hillstrom into data/raw/
+python examples/real_data.py --stage all    # real-data results, about 90 min on 4 cores
+python examples/reproduce_results.py        # simulation results (~75 s)
+streamlit run app/streamlit_app.py          # public demo (peeking, readout, targeting)
+streamlit run src/expplatform/dashboard.py  # dashboard
+uvicorn expplatform.api:app --reload        # API docs at http://127.0.0.1:8000/docs
+```
+
+Figures for this report and the brief are regenerated with `Rscript docs/brief/make_figures.R`, which reads `docs/results/real_data.json`, `examples/results.json` and `docs/brief/figure_data.json`.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
