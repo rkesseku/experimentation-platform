@@ -1,6 +1,7 @@
 # Reproducible figures for the project brief. Run from the repository root:
 #   Rscript docs/brief/make_figures.R
-# Inputs: examples/results.json (python examples/reproduce_results.py) and
+# Inputs: docs/results/real_data.json (python examples/real_data.py),
+# examples/results.json (python examples/reproduce_results.py) and
 # docs/brief/figure_data.json (PYTHONPATH=src python docs/brief/export_figure_data.py), which
 # holds the demo readout and the illustrative null path.
 
@@ -15,6 +16,7 @@ HERE <- dirname(normalizePath(sub("^--file=", "", args[grep("^--file=", args)]))
 source(file.path(HERE, "theme_brief.R"))
 R <- fromJSON(file.path(HERE, "..", "..", "examples", "results.json"), simplifyVector = FALSE)
 FD <- fromJSON(file.path(HERE, "figure_data.json"), simplifyVector = FALSE)
+RD <- fromJSON(file.path(HERE, "..", "results", "real_data.json"), simplifyVector = FALSE)
 OUT <- file.path(HERE, "figures")
 dir.create(OUT, showWarnings = FALSE)
 
@@ -38,29 +40,50 @@ TT <- theme(plot.subtitle = element_text(face = "bold", colour = BRIEF_INK, size
 box <- function(id, x0, y0, w, h, label, kind = "main")
   data.frame(id = id, x = x0 + w / 2, y = y0 + h / 2, w = w, h = h, label = label, kind = kind)
 nodes <- rbind(
-  box("design", 0.1, 3.7, 1.6, 0.9, "design.py\npower / sample\nsize / MDE"),
-  box("assign", 0.1, 2.3, 1.6, 0.9, "assignment.py\nSHA-256 buckets\nlayers"),
-  box("sim", 0.1, 0.9, 1.6, 0.9, "simulator.py\nground-truth\ndata", "accent"),
-  box("events", 2.4, 2.3, 1.8, 0.9, "Events\n(CSV / parquet,\nunit-level rows)", "plain"),
-  box("audit", 4.75, 3.7, 2.2, 0.9, "assignment.py audit\nSRM chi-square,\nhash re-check"),
-  box("analysis", 4.75, 2.3, 2.2, 0.9, "analysis.py\nWelch, delta method,\nCUPED/CUPAC, Holm/BH"),
-  box("seq", 4.75, 0.9, 2.2, 0.9, "sequential.py\nmSPRT CS, OBF bounds\ncate.py: segment effects"),
-  box("report", 7.35, 2.3, 1.35, 0.9, "report.py\nbuild_readout\nJSON"),
-  box("api", 8.95, 3.5, 1.0, 0.8, "FastAPI\nservice", "plain"),
-  box("dash", 8.95, 1.2, 1.0, 0.8, "Streamlit\ndashboard", "plain")
+  box("design", 0.1, 4.05, 1.7, 0.85, "design.py
+power / sample
+size / MDE"),
+  box("assign", 0.1, 2.85, 1.7, 0.85, "assignment.py
+SHA-256 buckets
+layers"),
+  box("real", 0.1, 1.65, 1.7, 0.85, "datasets.py
+Criteo (13.98M),
+Hillstrom (64k)", "accent"),
+  box("sim", 0.1, 0.45, 1.7, 0.85, "simulator.py
+ground-truth
+data", "accent"),
+  box("events", 2.4, 2.25, 1.8, 0.9, "Events
+(CSV / parquet,
+unit-level rows)", "plain"),
+  box("audit", 4.75, 4.05, 2.3, 0.85, "assignment.py audit
+SRM chi-square,
+hash re-check"),
+  box("analysis", 4.75, 2.85, 2.3, 0.85, "analysis.py
+Welch, delta method,
+CUPED/CUPAC, Holm/BH"),
+  box("seq", 4.75, 1.65, 2.3, 0.85, "sequential.py, replay.py
+mSPRT, OBF bounds,
+A/A and effect replays"),
+  box("cate", 4.75, 0.45, 2.3, 0.85, "cate.py, uplift.py
+segments, T/X/DR-learners,
+uplift curves, AUUC"),
+  box("report", 7.45, 2.25, 1.3, 0.9, "report.py
+build_readout
+JSON"),
+  box("api", 9.0, 3.5, 0.95, 0.8, "FastAPI
+service", "plain"),
+  box("dash", 9.0, 1.1, 0.95, 0.8, "Streamlit
+dashboard", "plain")
 )
 edges <- data.frame(
-  x    = c(1.7, 1.7, 4.2, 4.2, 4.2, 6.95, 6.95, 6.95, 8.7, 8.7),
-  y    = c(2.75, 1.35, 2.95, 2.75, 2.55, 4.1, 2.75, 1.4, 3.0, 2.5),
-  xend = c(2.4, 2.4, 4.75, 4.75, 4.75, 7.35, 7.35, 7.35, 8.95, 8.95),
-  yend = c(2.75, 2.4, 4.0, 2.75, 1.4, 3.1, 2.75, 2.4, 3.8, 1.7)
+  x    = c(1.8, 1.8, 1.8, 4.2, 4.2, 4.2, 4.2, 7.05, 7.05, 7.05, 7.05, 8.75, 8.75),
+  y    = c(3.27, 2.07, 0.87, 2.95, 2.8, 2.6, 2.45, 4.47, 3.27, 2.07, 0.87, 2.95, 2.45),
+  xend = c(2.4, 2.4, 2.4, 4.75, 4.75, 4.75, 4.75, 7.45, 7.45, 7.45, 7.45, 9.0, 9.0),
+  yend = c(2.95, 2.7, 2.35, 4.4, 3.27, 2.07, 0.9, 3.1, 2.85, 2.55, 2.3, 3.8, 1.6)
 )
-p <- diagram_brief(nodes, edges, xlim = c(0, 10), ylim = c(0.05, 4.7), size = 2.75) +
-  annotate("text", x = 5.0, y = 0.3, family = BRIEF_FONT, colour = BRIEF_MUTE, size = 2.7,
-           fontface = "italic",
-           label = "Statistical claims are checked against the simulator's known ground truth in 55 tests.")
+p <- diagram_brief(nodes, edges, xlim = c(0, 10), ylim = c(0.2, 5.0), size = 2.6)
 w <- 0.92 * TEXTW
-save_brief(p, file.path(OUT, "architecture.png"), width = w, height = w * 4.65 / 10)
+save_brief(p, file.path(OUT, "architecture.png"), width = w, height = w * 4.8 / 10)
 
 # 2 peeking ------------------------------------------------------------------------
 nk <- R$peeking$null_known_variance
@@ -221,4 +244,130 @@ p <- ggplot() +
   theme_void(base_family = BRIEF_FONT)
 w <- 0.9 * TEXTW
 save_brief(p, file.path(OUT, "readout.png"), width = w, height = w / 2.364)
+
+# 6 real data: A/A false-positive rates --------------------------------------------
+RULES <- c(fixed = "Fixed\n(1 look)", naive_peeking = "Naive\npeeking", msprt = "mSPRT",
+           obf = "O'Brien-\nFleming")
+SETS <- list(criteo_visit = "Criteo visit", criteo_conversion = "Criteo conversion",
+             hillstrom_visit = "Hillstrom visit", hillstrom_spend = "Hillstrom spend")
+aa <- do.call(rbind, lapply(names(SETS), function(k) {
+  r <- RD$aa[[k]]
+  do.call(rbind, lapply(names(RULES), function(rule) data.frame(
+    set = sprintf("%s\n%s units, %s splits", SETS[[k]], format(r$n_units, big.mark = ","),
+                  format(r$n_reps, big.mark = ",")),
+    rule = RULES[[rule]], v = r$rules[[rule]]$rate,
+    lo = r$rules[[rule]]$ci_low, hi = r$rules[[rule]]$ci_high)))
+}))
+aa$rule <- factor(aa$rule, levels = unname(RULES))
+aa$set <- factor(aa$set, levels = unique(aa$set))
+p <- ggplot(aa, aes(rule, v, fill = rule)) +
+  geom_col(width = 0.66) +
+  geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.18, linewidth = 0.35, colour = "#444444") +
+  geom_hline(yintercept = 0.05, linetype = "dashed", linewidth = 0.35, colour = "#444444") +
+  geom_text(aes(y = hi, label = sprintf("%.3f", v)), vjust = -0.5, size = 2.2,
+            family = BRIEF_FONT, colour = BRIEF_INK) +
+  facet_wrap(~set, nrow = 1) +
+  scale_fill_manual(values = c(SLATE, BRICK, NAVY, NAVY), guide = "none") +
+  scale_y_continuous(limits = c(0, 0.42), expand = expansion(mult = c(0, 0))) +
+  labs(x = NULL, y = "False-positive rate") +
+  theme_brief(base_size = 7.5) +
+  theme(axis.text.x = element_text(size = rel(0.78)), strip.text = element_text(size = rel(0.85)),
+        panel.spacing = unit(0.6, "lines"))
+save_brief(p, file.path(OUT, "real_aa.png"), width = TEXTW, height = 2.35)
+
+# 7 real data: covariate adjustment on Criteo, variance cut ---------------------------
+cr <- RD$criteo_readout; cb <- RD$criteo_balance
+est_rows <- function(col) {
+  m <- cr$metrics[[col]]; cf <- m$cuped_feature
+  data.frame(
+    metric = col,
+    method = c("Unadjusted", sprintf("CUPED (%s)", cf), "CUPAC (LightGBM)", "AIPW (doubly robust)"),
+    est = c(m$unadjusted$estimate, m[[paste0("cuped_", cf)]]$estimate, m$cupac_lgbm$estimate,
+            cb[[col]]$aipw$estimate),
+    lo = c(m$unadjusted$ci_low, m[[paste0("cuped_", cf)]]$ci_low, m$cupac_lgbm$ci_low,
+           cb[[col]]$aipw$ci_low),
+    hi = c(m$unadjusted$ci_high, m[[paste0("cuped_", cf)]]$ci_high, m$cupac_lgbm$ci_high,
+           cb[[col]]$aipw$ci_high))
+}
+ev <- est_rows("visit")
+ev$method <- factor(ev$method, levels = rev(ev$method))
+a <- ggplot(ev, aes(100 * est, method)) +
+  geom_errorbar(aes(xmin = 100 * lo, xmax = 100 * hi), width = 0.25, colour = NAVY,
+                linewidth = 0.5, orientation = "y") +
+  geom_point(colour = NAVY, size = 1.5) +
+  geom_text(aes(label = sprintf("%.2f", 100 * est)), vjust = -0.9, size = 2.3,
+            family = BRIEF_FONT, colour = BRIEF_INK) +
+  labs(x = "visit-rate effect (pp, 95% CI)", y = NULL) +
+  panel_title(sprintf("Criteo visit, all %s users", format(cr$n, big.mark = ","))) +
+  theme_brief(base_size = 8, grid = "x") + TT
+cuped_vr <- function(m) m[[paste0("cuped_", m$cuped_feature)]]$variance_reduction
+vr_rows <- list(
+  c("Criteo visit", "CUPED", cuped_vr(cr$metrics$visit)),
+  c("Criteo visit", "CUPAC", cr$metrics$visit$cupac_lgbm$variance_reduction),
+  c("Criteo conversion", "CUPED", cuped_vr(cr$metrics$conversion)),
+  c("Criteo conversion", "CUPAC", cr$metrics$conversion$cupac_lgbm$variance_reduction))
+hm <- RD$hillstrom$comparisons
+for (arm in c("mens", "womens")) for (col in c("visit", "spend")) {
+  lab <- sprintf("Hillstrom %s, %s", col, if (arm == "mens") "men's" else "women's")
+  vr_rows[[length(vr_rows) + 1]] <- c(lab, "CUPED", hm[[arm]]$metrics[[col]]$cuped_history$variance_reduction)
+  vr_rows[[length(vr_rows) + 1]] <- c(lab, "CUPAC", hm[[arm]]$metrics[[col]]$cupac_gbm$variance_reduction)
+}
+vr <- as.data.frame(do.call(rbind, vr_rows), stringsAsFactors = FALSE)
+names(vr) <- c("set", "method", "v"); vr$v <- as.numeric(vr$v)
+vr$set <- factor(vr$set, levels = rev(unique(vr$set)))
+vr$method <- factor(vr$method, levels = c("CUPAC", "CUPED"))
+b <- ggplot(vr, aes(100 * v, set, fill = method)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  geom_text(aes(label = ifelse(v < 0.01, sprintf("%.2f%%", 100 * v), sprintf("%.1f%%", 100 * v))), position = position_dodge(width = 0.75),
+            hjust = -0.15, size = 2.2, family = BRIEF_FONT, colour = BRIEF_INK) +
+  scale_fill_manual(values = c(CUPED = SLATE, CUPAC = NAVY), breaks = c("CUPED", "CUPAC")) +
+  scale_x_continuous(limits = c(0, 40), expand = expansion(mult = c(0, 0))) +
+  labs(x = "variance reduction (%)", y = NULL) + panel_title("Variance removed by covariates") +
+  theme_brief(base_size = 8, grid = "x") + TT +
+  theme(legend.position = "inside", legend.position.inside = c(0.98, 0.02),
+        legend.justification = c(1, 0), legend.key.size = unit(0.6, "lines"))
+save_side_by_side(list(a, b), c(1, 1.15), file.path(OUT, "real_adjust.png"), TEXTW, 2.45)
+
+# 8 real data: uplift curves and top-20% capture ---------------------------------------
+up <- RD$uplift$ipw
+MODEL_LAB <- c(random = "Random", response = "Response model", t_learner = "T-learner",
+               x_learner = "X-learner", dr_learner = "DR-learner", causal_forest = "Causal forest")
+present <- intersect(names(MODEL_LAB), names(up$models))
+cv <- do.call(rbind, lapply(present, function(k) {
+  m <- up$models[[k]]; ate <- m$ate$estimate
+  data.frame(model = MODEL_LAB[[k]], phi = c(0, num(m$curve$phi)),
+             share = c(0, num(m$curve$uplift)) / ate)
+}))
+cv$model <- factor(cv$model, levels = MODEL_LAB[present])
+COLS <- setNames(c("#9a9a9a", OCHRE, SLATE, TEAL, NAVY, BRIEF_PAL[["plum"]])[seq_along(present)],
+                 MODEL_LAB[present])
+LTY <- setNames(ifelse(MODEL_LAB[present] == "Random", "dashed", "solid"), MODEL_LAB[present])
+a <- ggplot(cv, aes(100 * phi, 100 * share, colour = model, linetype = model)) +
+  geom_vline(xintercept = c(10, 20), colour = "#cccccc", linewidth = 0.3) +
+  geom_line(linewidth = 0.55) +
+  scale_colour_manual(values = COLS) +
+  scale_linetype_manual(values = LTY) +
+  labs(x = "users targeted, ranked by score (%)", y = "share of total effect (%)") +
+  panel_title("Uplift curves, held-out users (IPW)") +
+  theme_brief(base_size = 8) + TT +
+  theme(legend.position = "inside", legend.position.inside = c(0.98, 0.02),
+        legend.justification = c(1, 0), legend.key.size = unit(0.6, "lines"),
+        legend.text = element_text(size = rel(0.8)))
+ag <- do.call(rbind, lapply(setdiff(present, "random"), function(k) {
+  m <- up$models[[k]]$share_top_20
+  data.frame(model = MODEL_LAB[[k]], v = m$estimate, lo = m$ci_low, hi = m$ci_high)
+}))
+ag$model <- factor(ag$model, levels = rev(MODEL_LAB[setdiff(present, "random")]))
+b <- ggplot(ag, aes(100 * v, model)) +
+  geom_vline(xintercept = 20, linetype = "dashed", colour = "#777777", linewidth = 0.35) +
+  geom_errorbar(aes(xmin = 100 * lo, xmax = 100 * hi), width = 0.25, colour = NAVY,
+                linewidth = 0.5, orientation = "y") +
+  geom_point(colour = NAVY, size = 1.5) +
+  geom_text(aes(label = sprintf("%.0f%%", 100 * v)), vjust = -0.9, size = 2.3,
+            family = BRIEF_FONT, colour = BRIEF_INK) +
+  labs(x = "share of total effect in top 20% (95% CI)", y = NULL) +
+  panel_title("Top 20% capture (random = 20%)") +
+  theme_brief(base_size = 8, grid = "x") + TT
+save_side_by_side(list(a, b), c(1.25, 1), file.path(OUT, "real_uplift.png"), TEXTW, 2.5)
+
 cat("ok\n")

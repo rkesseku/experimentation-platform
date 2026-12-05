@@ -167,14 +167,15 @@ def regression_adjusted(
 
 
 def cupac_covariate(
-    features: np.ndarray, y: np.ndarray, n_folds: int = 5, seed: int = 0
+    features: np.ndarray, y: np.ndarray, n_folds: int = 5, seed: int = 0, make_model=None,
 ) -> np.ndarray:
     """CUPAC-style control variate: a cross-fitted ML prediction of ``y`` from pre-period features.
 
     Out-of-fold predictions guarantee each unit's covariate is independent of its own outcome
     noise, so the prediction is a legitimate pre-treatment covariate: use it as ``X`` in
     :func:`cuped` or :func:`regression_adjusted`. Non-linear models capture structure a
-    single pre-period metric misses, raising the effective ``rho^2``.
+    single pre-period metric misses, raising the effective ``rho^2``. ``make_model`` returns a
+    fresh regressor (default: scikit-learn gradient boosting; LightGBM also works).
     """
     from sklearn.ensemble import HistGradientBoostingRegressor
     from sklearn.model_selection import KFold
@@ -183,7 +184,8 @@ def cupac_covariate(
     y = np.asarray(y, float)
     pred = np.zeros(len(y))
     for tr, te in KFold(n_folds, shuffle=True, random_state=seed).split(features):
-        m = HistGradientBoostingRegressor(max_iter=150, learning_rate=0.1, random_state=seed)
+        m = (make_model() if make_model is not None else
+             HistGradientBoostingRegressor(max_iter=150, learning_rate=0.1, random_state=seed))
         m.fit(features[tr], y[tr])
         pred[te] = m.predict(features[te])
     return pred
@@ -289,3 +291,56 @@ def noninferiority_test(
         "non_inferior": bool(p < alpha),
         "alpha": alpha,
     }
+
+
+def balance_check(
+    x_treat: np.ndarray, x_control: np.ndarray, names: list[str] | None = None,
+    threshold: float = 0.001,
+) -> dict:
+    """Covariate balance between arms for pre-treatment features.
+
+    For each feature: the standardized mean difference ``(mean_T - mean_C) / pooled sd`` and a
+    Welch z-test of equal means, with Holm-adjusted p-values across features. Randomization
+    makes every feature balanced in expectation, so a Holm p-value below ``threshold`` (the same
+    strict level as the SRM check) means the arms differ before treatment. CUPED and other
+    covariate adjustments are then no longer guaranteed to leave the estimate unchanged in
+    expectation, and the adjusted and unadjusted estimates can disagree.
+    """
+    xt, xc = np.atleast_2d(np.asarray(x_treat, float).T).T, np.atleast_2d(
+        np.asarray(x_control, float).T).T
+    k = xt.shape[1]
+    names = names or [f"x{i}" for i in range(k)]
+    mt, mc = xt.mean(0), xc.mean(0)
+    vt, vc = xt.var(0, ddof=1), xc.var(0, ddof=1)
+    smd = (mt - mc) / np.sqrt((vt + vc) / 2)
+    z = (mt - mc) / np.sqrt(vt / len(xt) + vc / len(xc))
+    p = 2 * stats.norm.sf(np.abs(z))
+    adj = holm(p)["adjusted"]
+    rows = [{"feature": n, "smd": float(s), "z": float(zz), "p_value": float(pp),
+             "p_holm": float(pa)} for n, s, zz, pp, pa in zip(names, smd, z, p, adj)]
+    return {"features": rows, "max_abs_smd": float(np.abs(smd).max()),
+            "min_p_holm": float(min(adj)), "imbalanced": bool(min(adj) < threshold),
+            "threshold": threshold}
+
+
+def aipw_ate(
+    y: np.ndarray, t: np.ndarray, mu0: np.ndarray, mu1: np.ndarray, e: np.ndarray | float,
+    alpha: float = 0.05, clip: float = 0.01,
+) -> EffectResult:
+    """Augmented IPW (doubly robust) average treatment effect with an influence-function SE.
+
+    ``mu0``, ``mu1`` and ``e`` should be cross-fitted predictions of the control outcome, the
+    treated outcome and the treatment probability. The estimate is consistent if either the
+    outcome models or the propensity model are correct, which makes it the natural check when
+    a balance test suggests randomization was not clean. Propensities are clipped to
+    ``[clip, 1 - clip]``.
+    """
+    y, t = np.asarray(y, float), np.asarray(t, float)
+    mu0, mu1 = np.asarray(mu0, float), np.asarray(mu1, float)
+    e = np.clip(np.broadcast_to(np.asarray(e, float), y.shape), clip, 1 - clip)
+    psi = mu1 - mu0 + t * (y - mu1) / e - (1 - t) * (y - mu0) / (1 - e)
+    est = psi.mean()
+    se = psi.std(ddof=1) / math.sqrt(len(y))
+    nt, nc = int(t.sum()), int((1 - t).sum())
+    return _normal_result(est, se, float(y[t == 0].mean()), float(y[t == 1].mean()), nc, nt,
+                          "aipw", alpha)

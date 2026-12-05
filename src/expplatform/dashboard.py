@@ -38,20 +38,24 @@ def main() -> None:
             n = st.slider("Units", 5_000, 100_000, 40_000, step=5_000)
             srm = st.slider("SRM bug: fraction of treated units lost", 0.0, 0.1, 0.0, 0.005)
             df = demo_frame(int(seed), int(n), srm)
+            check = True
         else:
             up = st.file_uploader("Unit-level CSV", type="csv")
             if up is None:
                 st.stop()
             df = pd.read_csv(up)
+            check = st.checkbox("Units were hash-assigned by this platform (re-check)", False)
     cfg = demo_config()
-    out = build_readout(df, cfg)
+    out = build_readout(df, cfg, check_assignment=check)
     _banner(out)
 
     c1, c2, c3 = st.columns(3)
     c1.metric("Units", f"{out['n_units']:,}")
     c2.metric("SRM p-value", f"{out['srm']['p_value']:.4f}",
               "MISMATCH" if out["srm"]["mismatch"] else "ok", delta_color="inverse")
-    c3.metric("Assignment mismatches", out["assignment_check"]["mismatched"])
+    c3.metric("Assignment mismatches",
+              "not checked" if out["assignment_check"].get("skipped")
+              else out["assignment_check"]["mismatched"])
 
     st.subheader("Effects")
     rows = []

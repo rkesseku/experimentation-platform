@@ -11,3 +11,5 @@ htmlcov/
 build/
 dist/
 *.parquet
+data/raw/
+*.csv.gz

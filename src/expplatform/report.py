@@ -101,17 +101,27 @@ def _sequential(df: pd.DataFrame, spec: MetricSpec, cfg: ExperimentConfig) -> di
     }
 
 
-def build_readout(df: pd.DataFrame, cfg: ExperimentConfig, include_segments: bool = True) -> dict:
-    """Full analysis JSON for one experiment (two variants)."""
+def build_readout(
+    df: pd.DataFrame, cfg: ExperimentConfig, include_segments: bool = True,
+    check_assignment: bool = True,
+) -> dict:
+    """Full analysis JSON for one experiment (two variants).
+
+    ``check_assignment=False`` skips the hash-assignment audit, for data that were randomized
+    by another system (for example a public experiment data set).
+    """
     warnings: list[str] = []
     srm = srm_from_frame(df, cfg.variants, cfg.variant_col, cfg.srm_threshold)
     if srm["mismatch"]:
         warnings.append("Sample-ratio mismatch: results are not trustworthy until resolved.")
 
-    assigned = assign_many(df[cfg.unit_col], cfg.salt, cfg.variants)
-    n_bad = int((assigned != df[cfg.variant_col].to_numpy()).sum())
-    assignment_check = {"checked": len(df), "mismatched": n_bad,
-                        "ok": n_bad == 0}
+    if check_assignment:
+        assigned = assign_many(df[cfg.unit_col], cfg.salt, cfg.variants)
+        n_bad = int((assigned != df[cfg.variant_col].to_numpy()).sum())
+        assignment_check = {"checked": len(df), "mismatched": n_bad, "ok": n_bad == 0}
+    else:
+        n_bad, assignment_check = 0, {"checked": 0, "mismatched": 0, "ok": None,
+                                      "skipped": True}
     if n_bad:
         warnings.append(f"{n_bad} units carry a variant that differs from the hash assignment.")
 
