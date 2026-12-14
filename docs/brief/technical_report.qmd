@@ -72,7 +72,7 @@ format:
 #align(center)[
   #set par(justify: false, first-line-indent: 0pt)
   #v(0.2em)
-  #text(size: 16.5pt, weight: "bold")[Online Experimentation Platform]
+  #text(size: 16.5pt, weight: "bold")[Stop Shipping False Wins]
   #v(0.35em)
   #text(size: 11.5pt, style: "italic")[Peeking control, variance reduction, randomization checks and uplift targeting, tested on 14 million users from two public randomized experiments]
   #v(0.9em)
