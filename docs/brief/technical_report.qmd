@@ -99,7 +99,7 @@ format:
 - Criteo passes SRM (p = 0.999) but fails covariate balance on all 12 features. Visit lift +1.03 pp unadjusted, +0.75 pp (95% CI 0.72 to 0.77) with AIPW
 - Variance cut by a cross-fitted LightGBM covariate: 30.8% on Criteo visit, 2.4% on Hillstrom visit
 - Uplift on 1.4M held-out users: top 20% by X-learner holds 76% of the effect (random 20%). A response model matches the uplift learners
-- 70 tests, offline fixtures. Stack: Python, NumPy/SciPy/pandas, scikit-learn, LightGBM, EconML, FastAPI, Streamlit, pydantic, pytest
+- 74 tests, offline fixtures. Stack: Python, NumPy/SciPy/pandas, scikit-learn, LightGBM, EconML, FastAPI, Streamlit, pydantic, pytest
 ]
 ```
 
@@ -187,7 +187,7 @@ Every model concentrates the effect far beyond what random targeting achieves. U
 
 ## Checks on simulated ground truth
 
-The simulator remains the place where correctness is proven, because only there is the true effect known. With no true effect and 50 looks, naive peeking gave 32.2% false positives in 20,000 simulated experiments, the mSPRT 1.7% and O'Brien-Fleming 4.8%. CUPED cut variance by 26.5% against a theoretical 25%, with no detectable bias. Welch type-I error was 0.047, simulated power at the calculator's sample size was 0.802 against a target of 0.80, and delta-method intervals for ratio metrics covered the truth 94.9% of the time. The SRM check flagged 94% of runs in which 5% of treated users were lost. The 70 tests check these properties with fixed seeds and stated Monte-Carlo tolerances.
+The simulator remains the place where correctness is proven, because only there is the true effect known. With no true effect and 50 looks, naive peeking gave 32.2% false positives in 20,000 simulated experiments, the mSPRT 1.7% and O'Brien-Fleming 4.8%. CUPED cut variance by 26.5% against a theoretical 25%, with no detectable bias. Welch type-I error was 0.047, simulated power at the calculator's sample size was 0.802 against a target of 0.80, and delta-method intervals for ratio metrics covered the truth 94.9% of the time. The SRM check flagged 94% of runs in which 5% of treated users were lost. The 74 tests check these properties with fixed seeds and stated Monte-Carlo tolerances.
 
 # What this means in practice
 
@@ -209,7 +209,7 @@ On real traffic, a team that peeks at a standard dashboard will see a false "win
 
 ```
 pip install -e ".[dev,dashboard]"          # add ",econml" for the causal forest
-pytest -q                                   # 70 tests, offline, about 3-4 min
+pytest -q                                   # 74 tests, offline, about 2-3 min
 bash scripts/download_data.sh               # Criteo + Hillstrom into data/raw/
 python examples/real_data.py --stage all    # real-data results, about 90 min on 4 cores
 python examples/reproduce_results.py        # simulation results (~75 s)

@@ -189,7 +189,7 @@ is a non-negative martingale under H0, so by Ville's inequality `P(sup_n Lambda_
 
 ```bash
 pip install -e ".[dev,dashboard]"          # add ",econml" for the EconML backend
-pytest -q                                   # ~40-60 s
+pytest -q                                   # 74 tests, about 2-3 min
 python -m expplatform.demo                  # text readout on simulated data
 streamlit run app/streamlit_app.py          # public demo (peeking, readout, targeting)
 streamlit run src/expplatform/dashboard.py  # full dashboard, also takes a CSV upload
