@@ -47,7 +47,7 @@ format:
 #set page(
   header: context { if counter(page).get().first() > 1 [
     #set text(size: 8.5pt, fill: rgb("#555555"))
-    #smallcaps[R. Kesseku] #h(1fr) #emph[Stop Shipping False Wins]
+    #smallcaps[R. Kesseku] #h(1fr) #emph[Stop Shipping False Wins on 14M Users]
     #v(-0.55em) #line(length: 100%, stroke: 0.4pt + rgb("#999999"))
   ] },
   numbering: "1",
@@ -72,7 +72,7 @@ format:
 #align(center)[
   #set par(justify: false, first-line-indent: 0pt)
   #v(0.1em)
-  #text(size: 16.5pt, weight: "bold")[Stop Shipping False Wins]
+  #text(size: 16.5pt, weight: "bold", hyphenate: false)[A/B Testing and Experimentation Platform: Stop Shipping False Wins on 14M Users]
   #v(0.3em)
   #text(size: 11.5pt, style: "italic")[An A/B testing platform checked on 14 million users from two public randomized experiments]
   #v(0.7em)
@@ -98,7 +98,7 @@ A Python library, API and dashboard that turn unit-level events into one readout
 ]
 ```
 
-![False-positive rate in A/A tests on real control-group outcomes (50 looks, bars with Wilson 95% intervals). Stopping at the first significant look fails in 27% to 33% of tests on every outcome. The sequential test (mSPRT) stays below 2%. The dashed line is the 5% rate the team believes it is running at.](figures/real_aa.png){#fig-aa width=80%}
+![False-positive rate in A/A tests on real control-group outcomes (50 looks, bars with Wilson 95% intervals). Stopping at the first significant look fails in 27% to 33% of tests on every outcome. The sequential test (mSPRT) stays below 2%. The dashed line is the 5% rate the team believes it is running at.](figures/real_aa.png){#fig-aa width=72%}
 
 # What the result means
 
